@@ -57,3 +57,23 @@ Replay a capture file through the same extractor before using a live interface:
 ..\hybrid_ids_env\Scripts\python.exe src/stream.py --project-root . --input data/processed/X_test.npy --input-scaled --log data/processed/events.jsonl
 streamlit run dashboard/app.py
 ```
+
+## Modern dashboard
+
+The current dashboard UI uses React and Vite. FastAPI serves event data from the same JSONL log used by the detector.
+
+Start the API from the `Hybrid-IDS` directory:
+
+```powershell
+..\hybrid_ids_env\Scripts\python.exe -m uvicorn dashboard.api:app --host 127.0.0.1 --port 8001
+```
+
+In a second terminal, start the UI:
+
+```powershell
+cd dashboard-ui
+npm install
+npm run dev -- --host 127.0.0.1 --port 5173
+```
+
+Open `http://127.0.0.1:5173`. The React dashboard uses plain-English event descriptions and refreshes automatically. Streamlit remains available as a legacy dashboard while the new interface is validated.

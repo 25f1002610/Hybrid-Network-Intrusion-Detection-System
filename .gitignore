@@ -23,5 +23,9 @@ archive.zip
 *.tar
 *.tar.gz
 
+# Frontend dependencies and build output
+Hybrid-IDS/dashboard-ui/node_modules/
+Hybrid-IDS/dashboard-ui/dist/
+
 # Logs
 *.log

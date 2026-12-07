@@ -9,6 +9,8 @@ joblib
 # Supervised classifier
 xgboost
 scapy
+fastapi
+uvicorn
 
 # Deep learning (autoencoder)
 tensorflow==2.15.0
