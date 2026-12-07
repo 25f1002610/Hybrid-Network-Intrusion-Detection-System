@@ -8,6 +8,7 @@ joblib
 
 # Supervised classifier
 xgboost
+scapy
 
 # Deep learning (autoencoder)
 tensorflow==2.15.0

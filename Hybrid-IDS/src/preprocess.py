@@ -13,6 +13,7 @@ This script:
 from __future__ import annotations
 
 import argparse
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Optional
@@ -22,6 +23,8 @@ import pandas as pd
 from joblib import dump
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
+
+from live_schema import LIVE_FEATURE_COLUMNS
 
 
 LABEL_COL_CANDIDATES = ("Label", "label", "LABEL")
@@ -204,6 +207,7 @@ def save_artifacts(
 	X_train_ae: np.ndarray,
 	X_test_ae: np.ndarray,
 	scaler: StandardScaler,
+	feature_columns: list[str],
 ) -> None:
 	processed_dir.mkdir(parents=True, exist_ok=True)
 	models_dir.mkdir(parents=True, exist_ok=True)
@@ -216,12 +220,16 @@ def save_artifacts(
 	np.save(processed_dir / "X_test_ae.npy", X_test_ae)
 
 	dump(scaler, models_dir / "scaler.pkl")
+	(models_dir / "feature_schema.json").write_text(
+		json.dumps({"feature_columns": feature_columns}, indent=2), encoding="utf-8"
+	)
 
 
 def run_pipeline(
 	project_root: Optional[Path] = None,
 	random_state: int = 42,
 	max_rows: Optional[int] = None,
+	feature_set: str = "full",
 ) -> None:
 	paths = get_paths(project_root)
 	csvs = iter_training_csvs(paths.data_training_dir)
@@ -238,6 +246,11 @@ def run_pipeline(
 		categories = categories.loc[df.index]
 
 	_, feature_cols = split_metadata_and_features(df, label_col=label_col)
+	if feature_set == "live":
+		missing = [name for name in LIVE_FEATURE_COLUMNS if name not in feature_cols]
+		if missing:
+			raise ValueError("Live feature columns missing from dataset: " + ", ".join(missing))
+		feature_cols = LIVE_FEATURE_COLUMNS.copy()
 	if not feature_cols:
 		raise ValueError("No ML feature columns detected after separating metadata.")
 
@@ -287,6 +300,7 @@ def run_pipeline(
 		X_train_ae=X_train_ae,
 		X_test_ae=X_test_ae,
 		scaler=scaler,
+		feature_columns=feature_cols,
 	)
 
 	print(f"Loaded {len(csvs)} CSV(s) -> {len(df):,} rows")
@@ -314,6 +328,10 @@ def main() -> None:
 		help="Optional cap on number of rows to speed up preprocessing.",
 	)
 	parser.add_argument("--random-state", type=int, default=42)
+	parser.add_argument(
+		"--feature-set", choices=("full", "live"), default="full",
+		help="Use the 25-feature live-compatible schema when retraining for packet capture.",
+	)
 	args = parser.parse_args()
 
 	project_root = Path(args.project_root).resolve() if args.project_root else None
@@ -321,6 +339,7 @@ def main() -> None:
 		project_root=project_root,
 		random_state=args.random_state,
 		max_rows=args.max_rows,
+		feature_set=args.feature_set,
 	)
 
 
