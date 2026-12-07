@@ -74,7 +74,8 @@ def main() -> None:
     started = time.time()
 
     def on_packet(packet):
-        score_flows(tracker.add_packet(packet), artifacts, log_handle)
+        packet_time = getattr(packet, "time", None)
+        score_flows(tracker.add_packet(packet, timestamp=float(packet_time) if packet_time else None), artifacts, log_handle)
 
     if args.pcap:
         sniff(offline=args.pcap, prn=on_packet, store=False)
