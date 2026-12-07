@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 import time
 from pathlib import Path
 
@@ -39,6 +38,7 @@ def score_flows(flows, artifacts, log_handle=None, top_k: int = 3) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Hybrid-IDS live packet capture")
     parser.add_argument("--interface", help="Npcap interface name or index")
+    parser.add_argument("--pcap", help="Replay a PCAP/PCAPNG file through the live flow extractor")
     parser.add_argument("--project-root", default=None)
     parser.add_argument("--filter", default="ip", help="BPF capture filter")
     parser.add_argument("--idle-timeout", type=float, default=15.0)
@@ -47,17 +47,20 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        from scapy.all import AsyncSniffer, get_if_list
+        from scapy.all import AsyncSniffer, get_if_list, sniff
     except ImportError as exc:
         raise SystemExit("Install scapy and Npcap before using live capture: pip install scapy") from exc
 
     interfaces = get_if_list()
-    if not args.interface:
+    if args.pcap:
+        interface = None
+    elif not args.interface:
         print("Available interfaces:")
         for index, name in enumerate(interfaces):
             print(f"  {index}: {name}")
         raise SystemExit("Re-run with --interface <name or index>")
-    interface = interfaces[int(args.interface)] if args.interface.isdigit() else args.interface
+    else:
+        interface = interfaces[int(args.interface)] if args.interface.isdigit() else args.interface
     tracker = FlowTracker(idle_timeout=args.idle_timeout)
     artifacts = build_fusion_artifacts(Path(args.project_root).resolve() if args.project_root else None)
     expected = len(LIVE_FEATURE_COLUMNS)
@@ -72,6 +75,13 @@ def main() -> None:
 
     def on_packet(packet):
         score_flows(tracker.add_packet(packet), artifacts, log_handle)
+
+    if args.pcap:
+        sniff(offline=args.pcap, prn=on_packet, store=False)
+        score_flows(tracker.flush(), artifacts, log_handle)
+        if log_handle is not None:
+            log_handle.close()
+        return
 
     sniffer = AsyncSniffer(iface=interface, filter=args.filter, prn=on_packet, store=False)
     try:

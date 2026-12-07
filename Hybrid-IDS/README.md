@@ -40,6 +40,16 @@ For live-compatible retraining, build the reduced 25-feature artifacts first, th
 
 The `live` preprocessing mode writes the feature order to `models/feature_schema.json`. Retrain before using live capture because the existing checked-out models were trained with the original full feature set.
 
+Replay a capture file through the same extractor before using a live interface:
+
+```powershell
+..\hybrid_ids_env\Scripts\python.exe src/live_capture.py `
+  --project-root . `
+  --pcap data/pcap/sample.pcapng `
+  --idle-timeout 5 `
+  --log data/processed/pcap_events.jsonl
+```
+
 ## Offline commands
 
 ```powershell
