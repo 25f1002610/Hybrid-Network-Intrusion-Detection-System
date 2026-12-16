@@ -10,7 +10,7 @@ I wanted to test whether a model trained on known attack classes could work alon
 
 A Windows network-flow IDS that combines an XGBoost attack classifier with a benign-traffic autoencoder. It scores saved flows, PCAP replays, and live TCP/UDP captures, then shows events in a React dashboard backed by FastAPI.
 
-The application and detailed setup guide are in **[Hybrid-IDS](Hybrid-IDS/README.md)**.
+The application is in **[Hybrid-IDS](Hybrid-IDS/)**. The detailed setup guide is in [docs/SETUP.md](Hybrid-IDS/docs/SETUP.md).
 
 ## Results
 
@@ -60,4 +60,4 @@ npm run dev -- --host 127.0.0.1 --port 5173
 
 Open `http://127.0.0.1:5173`. To show safe, labeled examples on the dashboard, run `python src/demo_alerts.py --project-root .` from `Hybrid-IDS`. The included model files and compact examples support this demo without the original training CSVs.
 
-See the [full guide](Hybrid-IDS/README.md) for PCAP replay, live capture, retraining, tests, and limitations.
+See the [full guide](Hybrid-IDS/docs/SETUP.md) for PCAP replay, live capture, retraining, tests, and limitations.

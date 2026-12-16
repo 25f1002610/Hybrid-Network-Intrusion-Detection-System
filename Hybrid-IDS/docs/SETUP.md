@@ -2,6 +2,8 @@
 
 This project scores network flows with an XGBoost classifier and a benign-traffic autoencoder. It supports saved feature arrays, PCAP replay, and live Windows capture through Npcap. FastAPI reads JSONL events for a React dashboard.
 
+The public GitHub Pages build of the React dashboard uses bundled, labeled sample events. It does not run packet capture, model inference, or the Python API. Run the local application below to test those components.
+
 ## Requirements
 
 - Python 3.10 and the packages in `requirements.txt`

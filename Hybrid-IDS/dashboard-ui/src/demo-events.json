@@ -1,0 +1,6 @@
+[
+  {"label":"WEB_ATTACK","expected_label":"WEB_ATTACK","risk":0.688,"severity":"MEDIUM","source":"held-out dataset replay"},
+  {"label":"PORTSCAN","expected_label":"PORTSCAN","risk":0.698,"severity":"LOW","source":"held-out dataset replay"},
+  {"label":"DOS","expected_label":"DOS","risk":1.0,"severity":"HIGH","source":"held-out dataset replay"},
+  {"label":"BENIGN","expected_label":"BENIGN","risk":0.0001,"severity":"LOW","source":"held-out dataset replay"}
+]
