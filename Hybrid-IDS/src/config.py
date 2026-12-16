@@ -63,6 +63,8 @@ def severity_for_event(
 
 	if label == ZERO_DAY_LABEL:
 		return "CRITICAL"
+	if label == "BENIGN":
+		return "LOW"
 	if risk > 0.90 or (anomaly_threshold_p95 is not None and anomaly > anomaly_threshold_p95):
 		return "HIGH"
 	if category in {"Impact", "Exploitation"}:

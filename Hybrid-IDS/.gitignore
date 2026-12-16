@@ -21,6 +21,7 @@ db/*
 
 # Virtual environments
 venv/
+.venv/
 *.venv/
 hybrid_ids_env/
 env/

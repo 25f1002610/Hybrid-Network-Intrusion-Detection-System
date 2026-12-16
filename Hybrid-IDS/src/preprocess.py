@@ -57,7 +57,11 @@ def get_paths(project_root: Optional[Path] = None) -> Paths:
 
 
 def iter_training_csvs(training_dir: Path) -> list[Path]:
-	return sorted(training_dir.glob("*.csv"))
+	paths = sorted(training_dir.glob("*.csv"))
+	# The *_plus exports contain the same flows as their base CSVs, with extra
+	# metadata columns. Loading both copies leaks duplicate rows across splits.
+	return [path for path in paths if not (path.stem.endswith("_plus") and
+		(training_dir / f"{path.stem[:-5]}.csv").exists())]
 
 
 def load_training_data(csv_paths: Iterable[Path]) -> pd.DataFrame:
@@ -254,7 +258,13 @@ def run_pipeline(
 	if not feature_cols:
 		raise ValueError("No ML feature columns detected after separating metadata.")
 
-	x_df = clean_numeric_features(df, feature_cols)
+	x_df = clean_numeric_features(df, feature_cols).astype(np.float32)
+	# Repeated feature vectors must stay on one side of the holdout. Retain a
+	# single row per vector, including when duplicate vectors have conflicting labels.
+	unique_rows = ~x_df.duplicated(keep="first")
+	dropped_duplicates = int((~unique_rows).sum())
+	x_df = x_df.loc[unique_rows]
+	categories = categories.loc[x_df.index]
 	y = encode_labels(categories)
 
 	X_supervised = x_df.to_numpy(dtype=np.float32, copy=False)
@@ -269,26 +279,25 @@ def run_pipeline(
 		stratify=stratify,
 	)
 
-	# Autoencoder dataset: BENIGN only, split 70/30
-	benign_mask = y_supervised == LABEL_TO_ID["BENIGN"]
-	X_benign = X_supervised[benign_mask]
-	if X_benign.shape[0] < 2:
-		raise ValueError("Not enough BENIGN rows to create autoencoder dataset.")
-
-	X_train_ae_raw, X_test_ae_raw = train_test_split(
-		X_benign,
-		test_size=0.3,
-		random_state=random_state,
-		shuffle=True,
-	)
-
 	scaler = StandardScaler()
 	scaler.fit(X_train_raw)
 
 	X_train = scaler.transform(X_train_raw).astype(np.float32, copy=False)
 	X_test = scaler.transform(X_test_raw).astype(np.float32, copy=False)
-	X_train_ae = scaler.transform(X_train_ae_raw).astype(np.float32, copy=False)
-	X_test_ae = scaler.transform(X_test_ae_raw).astype(np.float32, copy=False)
+	# Float32 scaling can collapse distinct raw vectors to the same representation.
+	# Remove any such test rows so the model never sees the identical input in training.
+	train_rows = np.ascontiguousarray(X_train).view(
+		np.dtype((np.void, X_train.dtype.itemsize * X_train.shape[1]))).ravel()
+	test_rows = np.ascontiguousarray(X_test).view(
+		np.dtype((np.void, X_test.dtype.itemsize * X_test.shape[1]))).ravel()
+	keep_test = ~np.isin(test_rows, train_rows)
+	removed_scaled_duplicates = int((~keep_test).sum())
+	X_test = X_test[keep_test]
+	y_test = y_test[keep_test]
+	X_train_ae = X_train[y_train == LABEL_TO_ID["BENIGN"]]
+	X_test_ae = X_test[y_test == LABEL_TO_ID["BENIGN"]]
+	if min(len(X_train_ae), len(X_test_ae)) == 0:
+		raise ValueError("Both train and test splits need BENIGN rows for the autoencoder.")
 
 	save_artifacts(
 		processed_dir=paths.data_processed_dir,
@@ -304,6 +313,8 @@ def run_pipeline(
 	)
 
 	print(f"Loaded {len(csvs)} CSV(s) -> {len(df):,} rows")
+	print(f"Removed {dropped_duplicates:,} repeated feature vectors before splitting")
+	print(f"Removed {removed_scaled_duplicates:,} test rows duplicated by float32 scaling")
 	print(f"Features: {len(feature_cols)}")
 	print("Label distribution (kept):")
 	counts = categories.value_counts().sort_index()

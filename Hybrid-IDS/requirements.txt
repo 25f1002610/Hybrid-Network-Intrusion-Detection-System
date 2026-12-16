@@ -6,8 +6,6 @@ pandas
 scikit-learn
 joblib
 
-# Supervised classifier
-xgboost
 scapy
 fastapi
 uvicorn

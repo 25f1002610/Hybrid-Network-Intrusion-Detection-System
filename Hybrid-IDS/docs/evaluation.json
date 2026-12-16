@@ -1,0 +1,279 @@
+{
+  "sample_size": 34640,
+  "test_set_size": 34640,
+  "seed": 42,
+  "feature_count": 25,
+  "accuracy": 0.9970842956120093,
+  "macro_f1_observed_classes": 0.8910554691684129,
+  "attack_recall": 0.9980283204875425,
+  "benign_false_alarm_rate": 0.003028113278964936,
+  "zero_day_predictions": 1,
+  "classification_report": {
+    "BENIGN": {
+      "precision": 0.9996204802649737,
+      "recall": 0.9969718867210351,
+      "f1-score": 0.9982944267378758,
+      "support": 29061.0
+    },
+    "BRUTE_FORCE": {
+      "precision": 1.0,
+      "recall": 0.9924242424242424,
+      "f1-score": 0.9961977186311787,
+      "support": 132.0
+    },
+    "DOS": {
+      "precision": 0.9973053892215569,
+      "recall": 0.9988005997001499,
+      "f1-score": 0.9980524344569288,
+      "support": 3335.0
+    },
+    "DDOS": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1831.0
+    },
+    "PORTSCAN": {
+      "precision": 0.9558232931726908,
+      "recall": 0.9916666666666667,
+      "f1-score": 0.9734151329243353,
+      "support": 240.0
+    },
+    "WEB_ATTACK": {
+      "precision": 0.32673267326732675,
+      "recall": 0.8461538461538461,
+      "f1-score": 0.4714285714285714,
+      "support": 39.0
+    },
+    "BOTNET": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "INFILTRATION": {
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1-score": 0.8,
+      "support": 2.0
+    },
+    "ZERO_DAY": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "accuracy": 0.9970842956120093,
+    "macro avg": {
+      "precision": 0.6606831669548017,
+      "recall": 0.7584463601851046,
+      "f1-score": 0.6930431426865433,
+      "support": 34640.0
+    },
+    "weighted avg": {
+      "precision": 0.9983388495377165,
+      "recall": 0.9970842956120093,
+      "f1-score": 0.9975762889546808,
+      "support": 34640.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      28973,
+      0,
+      8,
+      0,
+      11,
+      67,
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      131,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      3,
+      0,
+      3331,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1831,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      0,
+      0,
+      238,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      5,
+      0,
+      1,
+      0,
+      0,
+      33,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "labels": [
+    "BENIGN",
+    "BRUTE_FORCE",
+    "DOS",
+    "DDOS",
+    "PORTSCAN",
+    "WEB_ATTACK",
+    "BOTNET",
+    "INFILTRATION",
+    "ZERO_DAY"
+  ],
+  "classifier": {
+    "accuracy": 0.9970842956120093,
+    "macro_f1_observed_classes": 0.8907716746690181,
+    "classification_report": {
+      "BENIGN": {
+        "precision": 0.9996204802649737,
+        "recall": 0.9969718867210351,
+        "f1-score": 0.9982944267378758,
+        "support": 29061.0
+      },
+      "BRUTE_FORCE": {
+        "precision": 1.0,
+        "recall": 0.9924242424242424,
+        "f1-score": 0.9961977186311787,
+        "support": 132.0
+      },
+      "DOS": {
+        "precision": 0.9973053892215569,
+        "recall": 0.9988005997001499,
+        "f1-score": 0.9980524344569288,
+        "support": 3335.0
+      },
+      "DDOS": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1831.0
+      },
+      "PORTSCAN": {
+        "precision": 0.952,
+        "recall": 0.9916666666666667,
+        "f1-score": 0.9714285714285714,
+        "support": 240.0
+      },
+      "WEB_ATTACK": {
+        "precision": 0.32673267326732675,
+        "recall": 0.8461538461538461,
+        "f1-score": 0.4714285714285714,
+        "support": 39.0
+      },
+      "BOTNET": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 0.0
+      },
+      "INFILTRATION": {
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1-score": 0.8,
+        "support": 2.0
+      },
+      "accuracy": 0.9970842956120093,
+      "macro avg": {
+        "precision": 0.7427906511775655,
+        "recall": 0.8532521552082426,
+        "f1-score": 0.7794252153353908,
+        "support": 34640.0
+      },
+      "weighted avg": {
+        "precision": 0.9983123602085754,
+        "recall": 0.9970842956120093,
+        "f1-score": 0.9975625252491672,
+        "support": 34640.0
+      }
+    }
+  },
+  "autoencoder": {
+    "input_dim": 25,
+    "epochs": 12,
+    "batch_size": 512,
+    "random_state": 42,
+    "train": {
+      "mean": 0.009807913784272183,
+      "std": 0.11189836638816725,
+      "p95": 0.033994191884994446,
+      "p99": 0.10928176678717202
+    },
+    "test": {
+      "mean": 0.010496667575287838,
+      "std": 0.13568025018302837,
+      "p95": 0.03494790196418762,
+      "p99": 0.11664019823074405
+    },
+    "threshold_p95": 0.033994191884994446,
+    "threshold_p99": 0.10928176678717202
+  }
+}

@@ -121,20 +121,15 @@ def fuse_scores(
 	attack_prob = 1.0 - proba[:, BENIGN_CLASS]
 
 	recon = reconstruction_error(artifacts.autoencoder, X_scaled, batch_size=batch_size)
-	mean = float(artifacts.ae_stats.get("train", {}).get("mean", 0.0))
-	std = float(artifacts.ae_stats.get("train", {}).get("std", 1.0))
-	if std <= 0:
-		std = 1.0
-
-	anomaly_norm = (recon - mean) / std
-	anomaly_norm = np.maximum(anomaly_norm, 0.0)
-
-	risk = (w1 * attack_prob) + (w2 * anomaly_norm)
-
 	if threshold_high is None:
 		threshold_high = float(artifacts.ae_stats.get("threshold_p99", 0.0))
 	threshold_p95 = float(artifacts.ae_stats.get("threshold_p95", 0.0))
-	zero_day_threshold = mean + (2.0 * std)
+	# A few very large reconstruction errors can make mean/std normalization
+	# nearly zero for ordinary anomalies. Use saved benign percentiles instead.
+	span = max(float(threshold_high) - threshold_p95, 1e-12)
+	anomaly_norm = np.clip((recon - threshold_p95) / span, 0.0, 1.0)
+	risk = np.clip((w1 * attack_prob) + (w2 * anomaly_norm), 0.0, 1.0)
+	zero_day_threshold = float(threshold_high)
 
 	pred_class = np.argmax(proba, axis=1)
 	top1_prob = np.max(proba, axis=1)

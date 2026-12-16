@@ -1,10 +1,4 @@
-"""Packet-to-flow aggregation for live Hybrid-IDS inference.
-
-The trained model expects the 99 numeric columns produced by ``preprocess.py``.
-This module computes those columns from packets captured with Npcap/Scapy.
-Features that require application-layer inspection are emitted as zero until a
-protocol-specific extractor is added.
-"""
+"""Packet-to-flow aggregation for the 25-feature live model."""
 
 from __future__ import annotations
 
@@ -70,6 +64,8 @@ class Flow:
         self.last_seen = timestamp
 
     def as_features(self) -> tuple[np.ndarray, dict[str, Any]]:
+        from scapy.layers.inet import TCP
+
         src, sport, dst, dport, proto = self.key
         duration_us = max(0.0, self.last_seen - self.started) * 1_000_000
         fwd = [p for p in self.packets if p[2]]
@@ -81,6 +77,8 @@ class Flow:
         bwd_iat = np.diff([p[0] for p in bwd]).tolist() if len(bwd) > 1 else []
         all_iat = np.diff([p[0] for p in self.packets]).tolist() if len(self.packets) > 1 else []
         duration_s = max(duration_us / 1_000_000, 1e-9)
+        tcp_flags = [int(packet[TCP].flags) for _, _, _, packet in self.packets
+                     if packet.haslayer(TCP)]
 
         values = {name: 0.0 for name in FEATURE_COLUMNS}
         values.update({
@@ -103,6 +101,9 @@ class Flow:
             "Bwd Packets/s": len(bwd) / duration_s, "Packet Length Min": min(all_lengths, default=0),
             "Packet Length Max": max(all_lengths, default=0), "Packet Length Mean": _safe_mean(all_lengths),
             "Packet Length Std": _safe_std(all_lengths), "Packet Length Variance": float(np.var(all_lengths)) if all_lengths else 0.0,
+            "SYN Flag Count": sum(bool(flags & 0x02) for flags in tcp_flags),
+            "RST Flag Count": sum(bool(flags & 0x04) for flags in tcp_flags),
+            "ACK Flag Count": sum(bool(flags & 0x10) for flags in tcp_flags),
             "Down/Up Ratio": len(bwd) / max(len(fwd), 1), "Average Packet Size": _safe_mean(all_lengths),
             "Fwd Segment Size Avg": _safe_mean(fwd_lengths), "Bwd Segment Size Avg": _safe_mean(bwd_lengths),
             "Subflow Fwd Packets": len(fwd), "Subflow Fwd Bytes": sum(fwd_lengths),
@@ -130,6 +131,8 @@ class FlowTracker:
             sport = int(getattr(ip.payload, "sport", 0))
             dport = int(getattr(ip.payload, "dport", 0))
             proto = int(ip.proto)
+            if proto not in (6, 17):
+                return []
             direct = (ip.src, sport, ip.dst, dport, proto)
             reverse = (ip.dst, dport, ip.src, sport, proto)
             key = direct if direct in self.flows or reverse not in self.flows else reverse

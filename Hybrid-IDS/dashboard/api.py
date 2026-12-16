@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections import deque
 from pathlib import Path
 from typing import Any
 
@@ -31,7 +32,7 @@ def _read_events(limit: int = 500) -> list[dict[str, Any]]:
     path = _log_path()
     if not path.exists():
         return []
-    rows: list[dict[str, Any]] = []
+    rows: deque[dict[str, Any]] = deque(maxlen=limit)
     with path.open("r", encoding="utf-8") as handle:
         for line in handle:
             try:
@@ -39,7 +40,7 @@ def _read_events(limit: int = 500) -> list[dict[str, Any]]:
             except json.JSONDecodeError:
                 continue
             rows.append(event)
-    return rows[-limit:]
+    return list(rows)
 
 
 @app.get("/api/health")
