@@ -1,5 +1,13 @@
 # Hybrid Network Intrusion Detection System
 
+![Hybrid IDS dashboard showing labeled demo alerts](assets/dashboard-demo.png)
+
+*Dashboard with labeled dataset replay events. The image shows the demo UI, not a live attack benchmark.*
+
+## Why I built this
+
+I wanted to test whether a model trained on known attack classes could work alongside a benign-traffic autoencoder to surface unusual flows. I built the capture pipeline and dashboard so I could inspect the model's decisions on PCAP replays and live traffic.
+
 A Windows network-flow IDS that combines an XGBoost attack classifier with a benign-traffic autoencoder. It scores saved flows, PCAP replays, and live TCP/UDP captures, then shows events in a React dashboard backed by FastAPI.
 
 The application and detailed setup guide are in **[Hybrid-IDS](Hybrid-IDS/README.md)**.
@@ -18,6 +26,12 @@ On a deduplicated holdout of 34,640 flows using 25 live-compatible features:
 The autoencoder uses reconstruction error rather than class predictions, so classification accuracy does not apply to it. The full per-class report, confusion matrix, and autoencoder statistics are in [evaluation.json](Hybrid-IDS/docs/evaluation.json).
 
 These are held-out dataset results. BOTNET has no examples in this dataset; INFILTRATION has only two held-out flows, and WEB_ATTACK precision is 32.7% on 39 flows. Live and novel-attack detection need representative labeled PCAP validation.
+
+## What I would improve next
+
+- **WEB_ATTACK detection:** Precision is 32.7% on 39 held-out flows. I would collect more representative examples, test class-balanced sampling, and inspect false positives before tuning the model.
+- **Stronger evaluation:** Test on a separate capture day and labeled PCAPs. The current random holdout does not establish live-network or novel-attack performance.
+- **More class coverage:** Add BOTNET examples and a larger INFILTRATION test set.
 
 ## Quick start
 
