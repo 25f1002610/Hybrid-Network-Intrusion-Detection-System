@@ -4,6 +4,8 @@
 
 *Dashboard with labeled dataset replay events. The image shows the demo UI, not a live attack benchmark.*
 
+**[Open the public dashboard demo](https://25f1002610.github.io/Hybrid-Network-Intrusion-Detection-System/)** · Read-only sample events; no live packet capture or Python API runs on the hosted page.
+
 ## Why I built this
 
 I wanted to test whether a model trained on known attack classes could work alongside a benign-traffic autoencoder to surface unusual flows. I built the capture pipeline and dashboard so I could inspect the model's decisions on PCAP replays and live traffic.
