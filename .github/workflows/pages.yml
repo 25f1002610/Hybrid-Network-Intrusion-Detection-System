@@ -1,3 +1,4 @@
+# Repository Settings → Pages must use GitHub Actions as the source.
 name: Publish IDS dashboard demo
 
 on:
